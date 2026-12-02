@@ -2,8 +2,8 @@ import fs from "fs";
 import path from "path";
 
 interface IdEntry {
-	id: string;
-	count: number;
+	id: number;
+	frequency: number;
 }
 
 const MAX = 3;
@@ -26,15 +26,17 @@ export function getIdLocation(maxIds: IdEntry[], newEntry: IdEntry): number {
 		if (i - 1 >= 0) previousItem = maxIds[i + 1];
 		else previousItem = null;
 
-		if (current.count <= newEntry.count) return i;
-		else if (current.count > newEntry.count && previousItem && previousItem.count <= newEntry.count) return i - 1;
+		if (current.frequency <= newEntry.frequency) return i;
+		else if (current.frequency > newEntry.frequency && previousItem && previousItem.frequency <= newEntry.frequency)
+			return i - 1;
 	}
 	return maxIds.length;
 }
 
 function replaceIfRequired(maxIds: IdEntry[], currentEntry: IdEntry): IdEntry[] {
+	// for an empty maxIds, just go insert the record
 	const location = getIdLocation(maxIds, currentEntry);
-	console.log(`  --> ${JSON.stringify({ ...currentEntry, location })}`);
+	// console.log(`  --> ${JSON.stringify({ ...currentEntry, location })}`);
 	if (maxIds[location]) {
 		const prev = maxIds.slice(0, location);
 		const next = maxIds.slice(location);
@@ -45,26 +47,54 @@ function replaceIfRequired(maxIds: IdEntry[], currentEntry: IdEntry): IdEntry[] 
 	}
 }
 
-function traverse() {
-	const file = fs.readFileSync(path.resolve(__dirname, "crates.txt"), "utf-8");
-	const supplyIds = file.split("\n");
-	const idMap = new Map<string, number>();
-
-	let maxIds: IdEntry[] = [];
-	for (let index = 0; index < supplyIds.length; index += 1) {
-		const id = supplyIds[index];
-		if (!id) continue;
-		const updatedCount = (idMap.get(id) ?? 0) + 1;
-		idMap.set(id, updatedCount);
-		if (index < 10) {
-			console.log(`--> index: ${index} -> id: "${id}", count: "${updatedCount}"`);
-		}
-		maxIds = replaceIfRequired(maxIds, { id, count: updatedCount });
-		console.log(maxIds);
+function loadCrates(fileContent: string): string[] {
+	const supplyIds = fileContent.split("\n");
+	if (!supplyIds[supplyIds.length - 1]) {
+		supplyIds.pop();
 	}
-
-	return maxIds;
+	return supplyIds;
 }
 
-const maxIds = traverse();
-console.log(maxIds);
+function traverse(supplyIds: string[]) {
+	const idFrequencyMap = new Map<number, number>();
+
+	let frequentIds: IdEntry[] = [];
+	const mostFrequentIds: [number, number, number] = [-1, -1, -1];
+	for (let index = 0; index < supplyIds.length; index += 1) {
+		if (!supplyIds[index]) continue;
+		const id = parseInt(supplyIds[index], 10);
+
+		const frequency = (idFrequencyMap.get(id) ?? 0) + 1;
+		idFrequencyMap.set(id, frequency);
+
+		// console.debug(`--> index: ${index} -> id: "${id}", count: "${frequency}"`);
+		frequentIds = replaceIfRequired(frequentIds, { id, frequency: frequency });
+		// console.debug(frequentIds);
+	}
+
+	const uniqued: IdEntry[] = [];
+	frequentIds.forEach((fid) => {
+		const { id, frequency } = fid;
+		if (idFrequencyMap.get(id) === frequency) uniqued.push(fid);
+	});
+
+	const sorted = uniqued.sort((a, b) => b.frequency - a.frequency);
+	return sorted.slice(0, 3);
+}
+
+function multiply(frequencyIds: IdEntry[]): number {
+	let product = 1;
+	for (const fid of frequencyIds) {
+		product *= fid.id;
+	}
+	return product;
+}
+
+(() => {
+	const file = fs.readFileSync(path.resolve(__dirname, "og.txt"), "utf-8");
+
+	const supplyIds = loadCrates(file);
+	const maxIds = traverse(supplyIds);
+	console.table(maxIds);
+	console.log(`result: ${multiply(maxIds)}`);
+})();
