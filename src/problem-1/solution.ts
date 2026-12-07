@@ -59,7 +59,6 @@ function traverse(supplyIds: string[]) {
 	const idFrequencyMap = new Map<number, number>();
 
 	let frequentIds: IdEntry[] = [];
-	const mostFrequentIds: [number, number, number] = [-1, -1, -1];
 	for (let index = 0; index < supplyIds.length; index += 1) {
 		if (!supplyIds[index]) continue;
 		const id = parseInt(supplyIds[index], 10);
@@ -67,9 +66,7 @@ function traverse(supplyIds: string[]) {
 		const frequency = (idFrequencyMap.get(id) ?? 0) + 1;
 		idFrequencyMap.set(id, frequency);
 
-		// console.debug(`--> index: ${index} -> id: "${id}", count: "${frequency}"`);
 		frequentIds = replaceIfRequired(frequentIds, { id, frequency: frequency });
-		// console.debug(frequentIds);
 	}
 
 	const uniqued: IdEntry[] = [];
@@ -79,7 +76,7 @@ function traverse(supplyIds: string[]) {
 	});
 
 	const sorted = uniqued.sort((a, b) => b.frequency - a.frequency);
-	return sorted.slice(0, 3);
+	return sorted;
 }
 
 function multiply(frequencyIds: IdEntry[]): number {
@@ -91,10 +88,15 @@ function multiply(frequencyIds: IdEntry[]): number {
 }
 
 (() => {
-	const file = fs.readFileSync(path.resolve(__dirname, "og.txt"), "utf-8");
+	const file = fs.readFileSync(path.resolve(__dirname, "../inputs", "og.txt"), "utf-8");
 
 	const supplyIds = loadCrates(file);
-	const maxIds = traverse(supplyIds);
-	console.table(maxIds);
-	console.log(`result: ${multiply(maxIds)}`);
+	const descSortedFrequentIds = traverse(supplyIds);
+	const mostFrequent = descSortedFrequentIds.slice(0, 3);
+	console.table(mostFrequent);
+	console.log(`most frequent product: ${multiply(mostFrequent)}`);
+
+	const leastFrequent = descSortedFrequentIds.slice(descSortedFrequentIds.length - 3);
+	console.log(leastFrequent);
+	console.log(`least frequent product: ${multiply(leastFrequent)}`);
 })();

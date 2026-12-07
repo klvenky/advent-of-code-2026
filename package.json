@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "tsx src/**/*.test.ts"
+    "test": "tsx src/**/*.test.ts",
+    "test:w": "tsx src/**/*.test.ts --watch"
   },
   "keywords": [],
   "author": "",
