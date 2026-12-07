@@ -57,8 +57,7 @@
 * Analyze your list of IDs again. What do you get if you multiply together the three IDs which appear least often?
 * */
 
-import fs from "fs";
-import path from "path";
+import { readInputFile } from "../utils";
 
 interface IdEntry {
 	id: number;
@@ -147,7 +146,7 @@ function multiply(frequencyIds: IdEntry[]): number {
 }
 
 (() => {
-	const file = fs.readFileSync(path.resolve(__dirname, "../inputs/p1", "full.txt"), "utf-8");
+	const file = readInputFile("p1/full.txt");
 
 	const supplyIds = loadCrates(file);
 	const descSortedFrequentIds = traverse(supplyIds);
