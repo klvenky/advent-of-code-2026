@@ -88,7 +88,7 @@ function multiply(frequencyIds: IdEntry[]): number {
 }
 
 (() => {
-	const file = fs.readFileSync(path.resolve(__dirname, "../inputs", "og.txt"), "utf-8");
+	const file = fs.readFileSync(path.resolve(__dirname, "../inputs/p1", "og.txt"), "utf-8");
 
 	const supplyIds = loadCrates(file);
 	const descSortedFrequentIds = traverse(supplyIds);
